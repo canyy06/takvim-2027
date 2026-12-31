@@ -54,7 +54,7 @@ nav button:disabled{opacity:.4;cursor:default}
 <style>
 #kilit{position:fixed;inset:0;z-index:200;background:var(--zemin);display:grid;grid-template-rows:1fr auto;justify-items:center;text-align:center;overflow:hidden;user-select:none;-webkit-user-select:none;transition:opacity .8s}
 #kilit.bitti{opacity:0;pointer-events:none}
-#kilit>canvas{position:absolute;inset:0;width:100%;height:100%}
+#kilit>canvas{position:absolute;inset:0;width:100%;height:100%}#kilit>#ucan{height:72%;pointer-events:none}
 #kilit>div{position:relative;align-self:center;display:grid;gap:14px;justify-items:center;padding:24px 20px;width:min(100%,400px)}
 #kilit h1{font-size:clamp(36px,11vw,50px)}
 #kilit p{color:var(--soluk)}
@@ -79,6 +79,7 @@ nav button:disabled{opacity:.4;cursor:default}
 <p id="hata" role="alert"></p>
 </div>
 <canvas id="bekci" role="img" aria-label="Gece çayırında yatan benekli yavru ceylan"></canvas>
+<canvas id="ucan" aria-hidden="true"></canvas>
 </section>
 <main id="ana" inert>
 <div class="takvim" id="takvim">
@@ -93,8 +94,12 @@ nav button:disabled{opacity:.4;cursor:default}
 .kapak{padding:0;background:radial-gradient(circle at 50% 34%,#1d4a37aa,#0d211899 38%,transparent 68%) #050807}
 .kapak canvas{position:absolute;inset:0;width:100%;height:100%}
 #yakin{position:absolute;top:18px;right:10px;min-height:44px;padding:0 14px;border:1px solid var(--yesil);border-radius:22px;background:#0c1210cc;font-size:13px;font-weight:600}
+.dondur{position:absolute;bottom:20px;z-index:2;width:54px;height:54px;display:grid;place-items:center;border:1px solid var(--yesil);border-radius:50%;background:#0c1210d9;transition:opacity .4s,background .15s,transform .15s;touch-action:none}
+.dondur[data-y="-1"]{left:12px}.dondur[data-y="1"]{right:12px}.dondur:active{background:var(--koyu);transform:scale(.92)}
+.dondur svg{width:24px;height:24px;fill:none;stroke:var(--krem);stroke-width:2.500;stroke-linecap:round;stroke-linejoin:round}
+.kapak.yakinda .dondur{opacity:0;pointer-events:none}
 .kapak div{transition:opacity .4s}.kapak.yakinda div{opacity:0;pointer-events:none}
-.kapak div{position:absolute;left:14px;right:14px;bottom:16px;text-align:center}
+.kapak div{position:absolute;left:66px;right:66px;bottom:16px;text-align:center;pointer-events:none}
 .kapak h1{font-size:clamp(34px,11vw,48px)}
 .kapak p{font-size:14px;color:var(--soluk);padding-top:6px}
 .ust{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;border-bottom:1px solid var(--cizgi);padding-bottom:8px;margin-bottom:10px}
@@ -170,14 +175,14 @@ dialog button{position:absolute;top:max(12px,env(safe-area-inset-top,0px));right
 <canvas id="konfeti" aria-hidden="true"></canvas>
 
 <script>
-const SIFRELI = true, ONIZLEME = false, TUZ = "+CVcZj26yRjQa7i13SbIGg==", VERI = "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";
+const SIFRELI = true, ONIZLEME = false, TUZ = "+CVcZj26yRjQa7i13SbIGg==", VERI = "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";
 {
 const $ = i => document.getElementById(i), blok = $("blok"), az = matchMedia("(prefers-reduced-motion:reduce)").matches, dpr = Math.min(devicePixelRatio || 1, 2);
 const kac = s => String(s).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
 const rast = t => () => { t = (t * 16807) % 2147483647; return t / 2147483647; };
 
 /* --- Benekli yavru ceylan: önce çizilir, sonra ışıklı noktalara çevrilir --- */
-const ceylanCiz = x => {
+const ceylanCiz = (x, uyku) => {
   const yol = (r, d) => { x.fillStyle = r; x.fill(new Path2D(d)); }, yuv = (r, a, b, w, h, d = 0) => { x.fillStyle = r; x.beginPath(); x.ellipse(a, b, w, h, d, 0, 7); x.fill(); };
   yol("#8a4a20", "M330 262C360 262 372 250 366 238L250 236C232 240 228 262 246 264z");
   yol("#fff6e6", "M352 172c16-10 28-6 28 6 0 14-14 22-28 18z");
@@ -193,13 +198,14 @@ const ceylanCiz = x => {
   yol("#8f4c22", "M88 80C62 62 50 36 54 8c28 10 48 36 52 66z"); yol("#eab79c", "M90 72C72 56 64 38 64 22c18 10 30 30 34 48z");
   yuv("#c2723a", 116, 100, 37, 32, -.15); yol("#c2723a", "M84 88c-22 6-34 18-34 30 0 14 18 20 40 16l24-10z");
   yol("#f3dcb8", "M52 122c4 12 22 14 40 10 14-4 26-10 30-18-22 2-48 0-70 8z"); yol("#8f4c22", "M100 70c14-6 30-2 38 8-12-2-24-2-34 2z");
-  yuv("#1a0f08", 53, 112, 8.500, 6.500, -.3); yuv("#f3dcb8", 105, 97, 13, 12); yuv("#120a06", 105, 98, 9.500, 9.500); yuv("#ffffff", 102, 94, 3.200, 3.200);
+  yuv("#1a0f08", 53, 112, 8.500, 6.500, -.3);
+  if (uyku) { x.strokeStyle = "#2b1206"; x.lineWidth = 5.500; x.lineCap = "round"; x.beginPath(); x.moveTo(92, 97); x.quadraticCurveTo(105, 109, 119, 95); x.stroke(); } else { yuv("#f3dcb8", 105, 97, 13, 12); yuv("#120a06", 105, 98, 9.500, 9.500); yuv("#ffffff", 102, 94, 3.200, 3.200); }
   for (const [a, b, w] of [[176, 172, 6], [204, 160, 6.500], [234, 156, 6.500], [264, 158, 6.500], [294, 166, 6.500], [322, 178, 6], [166, 196, 6], [192, 184, 6.500], [220, 178, 7], [250, 178, 7], [280, 182, 6.500], [178, 218, 5.500], [204, 206, 6.500], [232, 202, 6.500], [258, 204, 6], [300, 212, 6.500], [326, 206, 6.500], [342, 224, 5.500], [312, 232, 6], [286, 230, 5.500], [218, 226, 5.500], [192, 238, 5], [332, 240, 5], [150, 206, 5], [140, 176, 4.500]]) yuv("#fffaf0", a, b, w, w * .86);
 };
-const ceylanNokta = (() => { const c = document.createElement("canvas"); c.width = 400; c.height = 280; const x = c.getContext("2d", { willReadFrequently: true }); ceylanCiz(x); const d = x.getImageData(0, 0, 400, 280).data; return (a, b) => { const i = ((b | 0) * 400 + (a | 0)) * 4; return d[i + 3] > 128 ? [d[i], d[i + 1], d[i + 2]] : null; }; })();
-const ceylanBas = (x, sol, alt, boy, aralik) => { // boy: css px yükseklik
+const [ceylanNokta, ceylanUyku] = [false, true].map(uyku => { const c = document.createElement("canvas"); c.width = 400; c.height = 280; const x = c.getContext("2d", { willReadFrequently: true }); ceylanCiz(x, uyku); const d = x.getImageData(0, 0, 400, 280).data; return (a, b) => { const i = ((b | 0) * 400 + (a | 0)) * 4; return d[i + 3] > 128 ? [d[i], d[i + 1], d[i + 2]] : null; }; });
+const ceylanBas = (x, sol, alt, boy, aralik, nokta = ceylanNokta) => { // boy: css px yükseklik
   const k = boy / 268, ad = aralik / k;
-  for (let b = 4, s = 0; b < 268; b += ad * .9, s++) for (let a = (s % 2) * ad / 2; a < 400; a += ad) { const r = ceylanNokta(a, b); if (!r) continue; const p = 1.22; x.fillStyle = `rgb(${Math.min(255, r[0] * p + 14)},${Math.min(255, r[1] * p + 10)},${Math.min(255, r[2] * p + 8)})`; x.beginPath(); x.arc(sol + a * k, alt - (268 - b) * k, aralik * .44, 0, 7); x.fill(); }
+  for (let b = 4, s = 0; b < 268; b += ad * .9, s++) for (let a = (s % 2) * ad / 2; a < 400; a += ad) { const r = nokta(a, b); if (!r) continue; const p = 1.22; x.fillStyle = `rgb(${Math.min(255, r[0] * p + 14)},${Math.min(255, r[1] * p + 10)},${Math.min(255, r[2] * p + 8)})`; x.beginPath(); x.arc(sol + a * k, alt - (268 - b) * k, aralik * .44, 0, 7); x.fill(); }
 };
 const cayir = (c, tam) => {
   if (!c) return; const W = c.clientWidth, H = c.clientHeight; if (!W || !H) return; c.width = W * dpr; c.height = H * dpr; const x = c.getContext("2d"), r = rast(tam ? 11 : 5); x.scale(dpr, dpr);
@@ -208,11 +214,32 @@ const cayir = (c, tam) => {
   // küçük galalar
   const gala = (a, h) => { const y = yer(a); x.strokeStyle = "#3f9a68"; x.lineWidth = 1.600; x.setLineDash([.1, 2.900]); x.lineCap = "round"; x.beginPath(); x.moveTo(a, y); x.quadraticCurveTo(a + 2, y - h * .5, a, y - h); x.stroke(); x.setLineDash([]); for (let v = 0; v < 13; v += 2.300) { const g = 1 + v * .42; for (let u = -g; u <= g; u += 2.300) { x.fillStyle = Math.abs(u) < 1 && v > 5 ? "#f3c351" : v < 3 ? "#b9d9a0" : "#f6f1e4"; x.beginPath(); x.arc(a + u, y - h - v - (u > 0 ? u * .7 : 0), 1.050, 0, 7); x.fill(); } } };
   (tam ? [[.07, 24], [.13, 36], [.89, 34], [.95, 22]] : [[.3, 20], [.35, 30], [.83, 32], [.88, 22], [.93, 28]]).forEach(([a, h]) => gala(a * W, Math.min(h, H * .38)));
-  ceylanBas(x, sol, H - 9, boy, Math.max(1.700, boy / 74));
+  const ar = Math.max(1.700, boy / 74), k = boy / 268; ceylanBas(x, sol, H - 9, boy, ar);
+  c.goz = uyku => { x.save(); x.beginPath(); x.rect(sol + 84 * k, H - 9 - 190 * k, 44 * k, 38 * k); x.clip(); x.clearRect(0, 0, W, H); ceylanBas(x, sol, H - 9, boy, ar, uyku ? ceylanUyku : ceylanNokta); x.restore(); };
   for (let i = 0; i < W * 1.500; i++) { const a = r() * W, y = yer(a) + r() * 12; x.fillStyle = ["#1f5a3e", "#2f7d57", "#5fcf90"][r() * 2.300 | 0]; x.globalAlpha = .85; x.beginPath(); x.arc(a, y - r() * 5, 1.100, 0, 7); x.fill(); } x.globalAlpha = 1;
 };
 const gokCiz = () => { const c = $("gok"), W = innerWidth, H = innerHeight, x = c.getContext("2d"), r = rast(9); c.width = W * dpr; c.height = H * dpr; x.scale(dpr, dpr); for (let i = 0; i < W * H / 5200; i++) { x.globalAlpha = .15 + r() * .5; x.fillStyle = r() < .2 ? "#5fcf90" : "#f6f1e4"; x.beginPath(); x.arc(r() * W, r() * H, .4 + r() * .8, 0, 7); x.fill(); } };
 const ciztum = () => { gokCiz(); cayir($("sahne"), false); cayir($("ceylan"), true); cayir($("bekci"), true); };
+// ceylan birkaç saniyede bir göz kırpar
+const kirp = () => { const goz = u => ["sahne", "ceylan", "bekci"].forEach(i => $(i)?.goz?.(u)); if (!document.hidden) { goz(true); setTimeout(() => goz(false), 150); if (Math.random() < .3) { setTimeout(() => goz(true), 320); setTimeout(() => goz(false), 460); } } setTimeout(kirp, 2400 + Math.random() * 2600); };
+if (!az) setTimeout(kirp, 1800);
+/* Kelebek: mektup sayfasında ve kilit ekranında uçar */
+const kelebekCiz = (() => {
+  const x = document.createElement("canvas").getContext("2d"), r = rast(3), N = [];
+  const ust = new Path2D("M2 0C8-26 34-44 50-38 60-33 54-10 38 0 26 7 8 6 2 0z"), alt = new Path2D("M2 2C14 4 34 6 40 18 45 30 34 42 22 38 10 34 3 18 2 2z");
+  for (let b = -44; b < 44; b += 2.6) for (let a = 1; a < 60; a += 2.6) { const g = x.isPointInPath(ust, a, b), h = x.isPointInPath(alt, a, b); if (!g && !h) continue; const ic = k => [[k, 0], [-k, 0], [0, k], [0, -k]].every(([m, n]) => x.isPointInPath(ust, a + m, b + n) || x.isPointInPath(alt, a + m, b + n)), q = Math.hypot(a, b); N.push([a, b, !ic(3.4) ? "#f6f1e4" : Math.hypot(a - 36, b + 22) < 5 || Math.hypot(a - 27, b - 24) < 4 ? "#f3c351" : q < 24 ? "#2f9e6a" : r() < .3 ? "#a9f0c8" : "#5fcf90"]); }
+  return (c, z, konum, olcu) => {
+    const x = c.getContext("2d");
+    const W = c.clientWidth, H = c.clientHeight; if (c.width !== Math.round(W * dpr) || c.height !== Math.round(H * dpr)) { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); }
+    const t = az ? 4.2 : z / 1000, [a, b] = konum(t), [a2, b2] = konum(t + .05), yon = Math.atan2((a2 - a) * W, -(b2 - b) * H), kn = az ? .85 : .22 + .78 * Math.abs(Math.cos(t * 8.5));
+    x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, W, H);
+    for (let i = 1; i < 16 && !az; i++) { const [m, n] = konum(t - i * .09); x.globalAlpha = .5 * (1 - i / 16); x.fillStyle = i % 3 ? "#5fcf90" : "#f3c351"; x.beginPath(); x.arc(m * W + Math.sin(i * 9) * 5, n * H + Math.cos(i * 7) * 5 + i * .8, 1.1, 0, 7); x.fill(); }
+    x.globalAlpha = 1; x.translate(a * W, b * H + (az ? 0 : Math.sin(t * 8.5) * 2.5)); x.rotate(yon * .55); x.scale(olcu, olcu);
+    x.globalAlpha = .16; x.fillStyle = "#5fcf90"; x.beginPath(); x.ellipse(0, 0, 62 * kn, 46, 0, 0, 7); x.fill(); x.globalAlpha = 1;
+    for (const y of [-1, 1]) for (const [m, n, f] of N) { x.fillStyle = f; x.fillRect(y * m * kn - 1, n - 1, 2.1, 2.1); }
+    x.fillStyle = "#f6f1e4"; x.beginPath(); x.ellipse(0, 4, 2.2, 15, 0, 0, 7); x.fill(); x.strokeStyle = "#f6f1e4"; x.lineWidth = 1.4; x.beginPath(); x.moveTo(0, -9); x.quadraticCurveTo(-4, -20, -11, -25); x.moveTo(0, -9); x.quadraticCurveTo(4, -20, 11, -25); x.stroke();
+  };
+})();
 let bekle = 0; addEventListener("resize", () => { clearTimeout(bekle); bekle = setTimeout(ciztum, 120); });
 
 
@@ -231,7 +258,7 @@ const simge = {
   inek: `<svg viewBox="0 0 80 64" aria-hidden="true"><path fill="#f6f1e4" d="M18 16C8 10 2 14 2 20s8 10 18 8zM62 16c10-6 16-2 16 4s-8 10-18 8z"/><path fill="#d98236" d="M20 10h40l-4 34c-1 8-6 14-16 14s-15-6-16-14z"/><path fill="#f6f1e4" d="M24 42h32l1 6c0 9-7 14-17 14s-17-5-17-14zM36 14l4-3 4 3-2 9h-4z"/><g fill="#1a1206"><circle cx="30" cy="28" r="3.5"/><circle cx="50" cy="28" r="3.5"/><circle cx="34" cy="50" r="2.5"/><circle cx="46" cy="50" r="2.5"/></g></svg>`
 };
 const DZ = { iki: "iki", sol: "sol", ust: "ustte", dort: "dort" }, S = [];
-S.push(["kapak", `<canvas id="buket" role="img" aria-label="Harflerden oluşan beyaz gala çiçeği buketi"></canvas><div><h1 class="fat">${kac(TAKVIM.kime)} için</h1><p>${kac(TAKVIM.kapak)}</p></div><button id="yakin">Yakından bak</button>`]);
+S.push(["kapak", `<canvas id="buket" role="img" aria-label="Harflerden oluşan beyaz gala çiçeği buketi"></canvas><div><h1 class="fat">${kac(TAKVIM.kime)} için</h1><p>${kac(TAKVIM.kapak)}</p></div><button id="yakin">Yakından bak</button><button class="dondur" data-y="-1" aria-label="Buketi sola döndür"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button class="dondur" data-y="1" aria-label="Buketi sağa döndür"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>`]);
 TAKVIM.gunler.forEach(g => {
   const u = g.tarih ? ust(g.tarih) : { html: `<div class="ust"><div>${simge[g.tema] || simge.canim}</div><div><h2 class="fat">${kac(g.baslik)}</h2><span>${kac(g.alt || "")}</span></div></div>` }, n = g.fotolar.length;
   const kareler = g.fotolar.map(([f, k], a) => `<button class="kare" aria-label="Fotoğrafı büyüt, ${a + 1} / ${n}"><img data-src="${kac(f)}.jpg" alt="${kac(g.baslik)}" style="object-position:${kac(k || "50% 50%")}"></button>`).join("");
@@ -308,7 +335,7 @@ const geri = async () => { if (mesgul || !su) return; mesgul = true; su--; goste
 $("kopar").onclick = () => kopar(su % 2 ? -1 : 1); $("geri").onclick = geri;
 addEventListener("keydown", e => { if (buyut.open) return; if (e.key === "ArrowRight") kopar(1); if (e.key === "ArrowLeft") geri(); });
 let b = null;
-blok.addEventListener("pointerdown", e => { if (mesgul || (!su && yakinlik > 1.05) || su === Y.length - 1 || !e.isPrimary || e.target.closest(".kup button,.parca,label,.acik .kay,iframe")) return; b = { x: e.clientX, y: e.clientY, dx: 0, dy: 0, tut: false }; });
+blok.addEventListener("pointerdown", e => { if (mesgul || (!su && yakinlik > 1.05) || su === Y.length - 1 || !e.isPrimary || e.target.closest(".kup button,.parca,.dondur,label,.acik .kay,iframe")) return; b = { x: e.clientX, y: e.clientY, dx: 0, dy: 0, tut: false }; });
 blok.addEventListener("pointermove", e => { if (!b) return; b.dx = e.clientX - b.x; b.dy = Math.max(0, e.clientY - b.y); if (!b.tut) { if (Math.hypot(b.dx, b.dy) < 8) return; b.tut = true; blok.setPointerCapture(e.pointerId); } Y[su].style.transform = `translate(${b.dx * .45}px,${b.dy * .45}px) rotate(${b.dx * .05}deg)`; });
 const birak = () => { if (!b) return; const { dx, dy, tut } = b; b = null; if (!tut) return; if (Math.hypot(dx, dy) > 80) return kopar(dx || 1); const y = Y[su]; if (!az && y.style.transform) y.animate([{ transform: y.style.transform }, { transform: "none" }], { duration: 260, easing: "ease-out" }); y.style.transform = ""; };
 blok.addEventListener("pointerup", birak); blok.addEventListener("pointercancel", birak);
@@ -366,11 +393,12 @@ const noktalar = () => {
   for (let i = 0; i < 240; i++) { P.push((r() - .5) * 4.2, (r() - .5) * 4.4, (r() - .5) * 2); N.push(0, 0, 1); C.push(...(i % 4 ? [.85, .85, .8] : i % 8 ? [1, .78, .3] : [.4, .85, .58])); R.push(r(), r(), r(), 99); }
   return { P, N, C, R, n: P.length / 3 };
 };
-let buketBasla = () => {};
+let buketBasla = () => {}, gizli = () => {};
 {
   const c = $("buket"), gl = c.getContext("webgl", { alpha: true, antialias: false, premultipliedAlpha: false });
   const D = noktalar();
   if (!gl) { // WebGL yoksa: tek kare, düz çizim
+    blok.querySelectorAll(".dondur").forEach(k => k.remove());
     buketBasla = () => { const W = c.clientWidth, H = c.clientHeight, x = c.getContext("2d"); if (!x || !W) return; c.width = W * dpr; c.height = H * dpr; x.scale(dpr, dpr); const k = Math.min(W * .3, H * .2), s = [...Array(D.n).keys()].sort((a, b) => D.P[a * 3 + 2] - D.P[b * 3 + 2]); for (const i of s) { const n = Math.abs(D.N[i * 3 + 2]), l = 90 + 165 * n; x.fillStyle = `rgb(${D.C[i * 3] * l},${D.C[i * 3 + 1] * l},${D.C[i * 3 + 2] * l})`; x.fillRect(W / 2 + D.P[i * 3] * k, H * .41 - D.P[i * 3 + 1] * k, 1.6, 1.6); } };
   } else {
     const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o; }, p = gl.createProgram();
@@ -401,7 +429,7 @@ float a=texture2D(uX,vec2((floor(vH+.5)+k.x)/uH,k.y)).a;if(a<.3)discard;gl_FragC
     const olcekle = (o, a, q) => { const z = Math.min(11, Math.max(1, T.z * o)), k = z / T.z, [fx, fy] = yer(a, q); T.x = fx - (fx - T.x) * k; T.y = fy - (fy - T.y) * k; T.z = z; sinir(); };
     buketSifirla = () => { T.z = 1; T.x = T.y = 0; par.clear(); if (yakinlik > 1) sinir(); };
     $("yakin").onclick = () => { if (T.z > 1) { T.z = 1; T.x = T.y = 0; } else { T.z = 7; T.x = .4; T.y = -1.1; } sinir(); };
-    const kapakta = e => !su && !mesgul && !e.target.closest("#yakin");
+    const kapakta = e => !su && !mesgul && !e.target.closest("#yakin,.dondur");
     blok.addEventListener("pointerdown", e => { if (!kapakta(e)) return; par.set(e.pointerId, [e.clientX, e.clientY]); gez = false; if (par.size === 2) { gez = true; b = null; Y[0].style.transform = ""; const [m, n] = [...par.values()]; ara = Math.hypot(m[0] - n[0], m[1] - n[1]); } });
     blok.addEventListener("pointermove", e => {
       const o = par.get(e.pointerId); if (!o || su) return; const y = [e.clientX, e.clientY]; if (Math.hypot(y[0] - o[0], y[1] - o[1]) > 3) gez = true; par.set(e.pointerId, y);
@@ -412,14 +440,31 @@ float a=texture2D(uX,vec2((floor(vH+.5)+k.x)/uH,k.y)).a;if(a<.3)discard;gl_FragC
     addEventListener("pointerup", bitir); addEventListener("pointercancel", bitir);
     blok.addEventListener("wheel", e => { if (!su) { e.preventDefault(); olcekle(Math.exp(-e.deltaY * .002), e.clientX, e.clientY); } }, { passive: false });
     gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL);
+    // döndürme: her basış iter, basılı tutunca döner; 3 saniyede 12 basış gizli sürprizi açar
+    let aci = 0, hiz = 0, tutulan = 0, sonBas = -1e9, basis = [];
+    blok.querySelectorAll(".dondur").forEach(k => {
+      const y = +k.dataset.y, it = () => {
+        const s = performance.now(); sonBas = s; hiz = az ? 0 : Math.max(-24, Math.min(24, (hiz * y < 0 ? 0 : hiz) + y * 2.1)); if (az) aci += y * .8;
+        basis = basis.filter(q => s - q < 3000); basis.push(s); if (basis.length >= 12) { basis = []; gizli(); }
+      };
+      k.addEventListener("pointerdown", e => { e.preventDefault(); tutulan = y; it(); });
+      for (const o of ["pointerup", "pointerleave", "pointercancel"]) k.addEventListener(o, () => tutulan = 0);
+      k.addEventListener("click", e => { if (!e.detail) it(); }); k.addEventListener("contextmenu", e => e.preventDefault());
+    });
+    const don3 = (z, s) => {
+      if (tutulan && !az && z - sonBas > 220) { hiz += (tutulan * 2.6 - hiz) * Math.min(1, s * 6); sonBas = z - 221; }
+      aci += hiz * s; hiz *= Math.exp(-s * 1.5);
+      if (!tutulan && z - sonBas > 2600 && Math.abs(hiz) < .6) { const on = Math.round(aci / 6.2832) * 6.2832; aci += (on - aci) * (az ? 1 : Math.min(1, s * 1.6)); }
+      return aci;
+    };
     const kare = z => {
       if (su > 1 || document.hidden) { donuyor = false; return; }
       const W = Math.round(c.clientWidth * dpr), H = Math.round(c.clientHeight * dpr), alt = Math.round(H * .17), yuk = H - alt; if (c.width !== W || c.height !== H) { c.width = W; c.height = H; }
       if (!bas) bas = z; const t = az ? 12 : (z - bas) / 1000, or = Math.min(1, W / yuk / .92);
       const gen = Math.round(yuk * or); gl.viewport(0, 0, W, H); merkez.y = (alt + yuk / 2) / H * 2 - 1;
-      for (const k in G) G[k] += (T[k] - G[k]) * .14; faz += (once ? z - once : 0) / 1000 / (1 + (G.z - 1) * 3); once = z;
+      for (const k in G) G[k] += (T[k] - G[k]) * .14; const s = Math.min(.05, once ? (z - once) / 1000 : 0), ek = don3(z, s); faz += s / (1 + (G.z - 1) * 3); once = z;
       gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-      gl.uniform1f(uT, t); gl.uniform1f(uA, az ? .15 : Math.sin(faz * .45) * .42); gl.uniform1f(uZ, G.z); gl.uniform2f(uK, 1, gen / H); gl.uniform2f(uP, G.x, merkez.y + G.y); gl.uniform1f(uO, W / gen); gl.uniform1f(uB, gen / 2);
+      gl.uniform1f(uT, t); gl.uniform1f(uA, ek + (az ? .15 : Math.sin(faz * .45) * .42)); gl.uniform1f(uZ, G.z); gl.uniform2f(uK, 1, gen / H); gl.uniform2f(uP, G.x, merkez.y + G.y); gl.uniform1f(uO, W / gen); gl.uniform1f(uB, gen / 2);
       gl.disable(gl.BLEND); gl.depthMask(true); gl.uniform1i(uG, 0); gl.drawArrays(gl.POINTS, 0, D.n); gl.uniform1i(uG, 1); gl.drawArrays(gl.POINTS, 0, D.n);
       gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE); gl.depthMask(false); gl.uniform1i(uG, 2); if (G.z < 1.6) for (let i = 0; i < D.n; i += 1400) gl.drawArrays(gl.POINTS, i, 90); gl.depthMask(true);
       requestAnimationFrame(kare);
@@ -472,21 +517,11 @@ if (TAKVIM.son) {
 
 /* --- Mektup sayfasındaki kelebek --- */
 {
-  const c = $("kelebek"), x = c.getContext("2d"), yp = Y.findIndex(y => y.contains(c)), r = rast(3), N = [];
-  const ust = new Path2D("M2 0C8-26 34-44 50-38 60-33 54-10 38 0 26 7 8 6 2 0z"), alt = new Path2D("M2 2C14 4 34 6 40 18 45 30 34 42 22 38 10 34 3 18 2 2z");
-  for (let b = -44; b < 44; b += 2.6) for (let a = 1; a < 60; a += 2.6) { const g = x.isPointInPath(ust, a, b), h = x.isPointInPath(alt, a, b); if (!g && !h) continue; const ic = k => [[k, 0], [-k, 0], [0, k], [0, -k]].every(([m, n]) => x.isPointInPath(ust, a + m, b + n) || x.isPointInPath(alt, a + m, b + n)), q = Math.hypot(a, b); N.push([a, b, !ic(3.4) ? "#f6f1e4" : Math.hypot(a - 36, b + 22) < 5 || Math.hypot(a - 27, b - 24) < 4 ? "#f3c351" : q < 24 ? "#2f9e6a" : r() < .3 ? "#a9f0c8" : "#5fcf90"]); }
-  let don = false;
+  const c = $("kelebek"), yp = Y.findIndex(y => y.contains(c)); let don = false;
   const konum = t => [.5 + .40 * Math.sin(t * .43) + .07 * Math.sin(t * 1.7), .47 + .38 * Math.sin(t * .31 + 1.2) + .05 * Math.sin(t * 2.3)];
   const kare = z => {
     if (su !== yp || document.hidden) { don = false; return; }
-    const W = c.clientWidth, H = c.clientHeight; if (c.width !== Math.round(W * dpr) || c.height !== Math.round(H * dpr)) { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); }
-    const t = az ? 4.2 : z / 1000, [a, b] = konum(t), [a2, b2] = konum(t + .05), yon = Math.atan2((a2 - a) * W, -(b2 - b) * H), kn = az ? .85 : .22 + .78 * Math.abs(Math.cos(t * 8.5));
-    x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, W, H);
-    for (let i = 1; i < 16 && !az; i++) { const [m, n] = konum(t - i * .09); x.globalAlpha = .5 * (1 - i / 16); x.fillStyle = i % 3 ? "#5fcf90" : "#f3c351"; x.beginPath(); x.arc(m * W + Math.sin(i * 9) * 5, n * H + Math.cos(i * 7) * 5 + i * .8, 1.1, 0, 7); x.fill(); }
-    x.globalAlpha = 1; x.translate(a * W, b * H + (az ? 0 : Math.sin(t * 8.5) * 2.5)); x.rotate(yon * .55); x.scale(.55, .55);
-    x.globalAlpha = .16; x.fillStyle = "#5fcf90"; x.beginPath(); x.ellipse(0, 0, 62 * kn, 46, 0, 0, 7); x.fill(); x.globalAlpha = 1;
-    for (const y of [-1, 1]) for (const [m, n, f] of N) { x.fillStyle = f; x.fillRect(y * m * kn - 1, n - 1, 2.1, 2.1); }
-    x.fillStyle = "#f6f1e4"; x.beginPath(); x.ellipse(0, 4, 2.2, 15, 0, 0, 7); x.fill(); x.strokeStyle = "#f6f1e4"; x.lineWidth = 1.4; x.beginPath(); x.moveTo(0, -9); x.quadraticCurveTo(-4, -20, -11, -25); x.moveTo(0, -9); x.quadraticCurveTo(4, -20, 11, -25); x.stroke();
+    kelebekCiz(c, z, konum, .55);
     if (az) { don = false; return; } requestAnimationFrame(kare);
   };
   kelebekBasla = () => { if (su === yp && !don) { don = true; requestAnimationFrame(kare); } };
@@ -522,6 +557,8 @@ $("sform").onsubmit = async e => {
   } catch { $("hata").textContent = "Bu değil, bir daha dene 😽"; d.disabled = false; d.textContent = "Aç"; }
 };
 kilitCiz(); setInterval(kilitCiz, 500); ciztum();
+const ucus = t => [.5 + .38 * Math.sin(t * .47 + .6) + .06 * Math.sin(t * 1.6), .5 + .33 * Math.sin(t * .36 + 2.2) + .06 * Math.sin(t * 2.1)];
+const uc2 = z => { const c = $("ucan"); if (!c) return; kelebekCiz(c, z, ucus, .7); if (!az) requestAnimationFrame(uc2); }; requestAnimationFrame(uc2);
 }
 </script>
 </body>
